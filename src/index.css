@@ -322,6 +322,13 @@ select {
   font-size: 15px;
 }
 
+.template-section-title {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
 .template-save-row {
   display: flex;
   gap: 8px;

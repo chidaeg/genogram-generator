@@ -1,5 +1,5 @@
-// テンプレート管理ダイアログ。現在の図の保存、一覧からの適用（開く）・
-// 現在の図での上書き・名前変更・削除を行う。
+// テンプレート管理ダイアログ。組み込みテンプレートの適用と、現在の図の保存、
+// 一覧からの適用（開く）・現在の図での上書き・名前変更・削除を行う。
 import { useState } from 'react';
 import { useDocumentStore, clearHistory } from '../../store/documentStore';
 import { useUiStore } from '../../store/uiStore';
@@ -12,6 +12,9 @@ import {
   saveTemplate,
   type TemplateEntry,
 } from '../../features/io/templates';
+import { importDocument } from '../../domain/validate';
+import { exportBBox } from '../../features/io/svgExport';
+import { presetTemplates, type PresetTemplate } from '../../fixtures/presetTemplates';
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
@@ -28,6 +31,8 @@ export function TemplateDialog({ onClose }: TemplateDialogProps) {
   const doc = useDocumentStore((s) => s.doc);
   const setDoc = useDocumentStore((s) => s.setDoc);
   const select = useUiStore((s) => s.select);
+  const setMode = useUiStore((s) => s.setMode);
+  const setPanZoom = useUiStore((s) => s.setPanZoom);
   const [templates, setTemplates] = useState<TemplateEntry[]>(listTemplates);
   const [saveName, setSaveName] = useState(doc.meta.title || '');
 
@@ -58,6 +63,36 @@ export function TemplateDialog({ onClose }: TemplateDialogProps) {
     setDoc(result.doc);
     clearHistory();
     select(null);
+    onClose();
+  };
+
+  const handleApplyPreset = (preset: PresetTemplate) => {
+    const result = importDocument(structuredClone(preset.doc));
+    if (!result.ok) {
+      window.alert(`テンプレートを開けませんでした:\n${result.errors.join('\n')}`);
+      return;
+    }
+    if (
+      !window.confirm(`現在の図を破棄してテンプレート「${preset.name}」を開きますか？`)
+    )
+      return;
+    setDoc(result.doc);
+    clearHistory();
+    select(null);
+    setMode(preset.mode);
+    // 図が画面中央に来るようパンを合わせる（社会関係図は原点中心座標のため必須）
+    const bbox = exportBBox(result.doc, preset.mode);
+    const wrap = document.querySelector('.canvas-wrap');
+    if (bbox && wrap) {
+      const rect = wrap.getBoundingClientRect();
+      setPanZoom(
+        {
+          x: rect.width / 2 - (bbox.x + bbox.width / 2),
+          y: rect.height / 2 - (bbox.y + bbox.height / 2),
+        },
+        1,
+      );
+    }
     onClose();
   };
 
@@ -97,6 +132,24 @@ export function TemplateDialog({ onClose }: TemplateDialogProps) {
         onKeyDown={(e) => e.stopPropagation()}
       >
         <h3>テンプレート</h3>
+        <p className="template-section-title">組み込みテンプレート</p>
+        <div className="template-list">
+          {presetTemplates.map((p) => (
+            <div key={p.id} className="template-row">
+              <div className="template-info">
+                <span className="template-name">{p.name}</span>
+                <span className="template-date">{p.description}</span>
+              </div>
+              <button
+                onClick={() => handleApplyPreset(p)}
+                title="現在の図を破棄してこのテンプレートを開く"
+              >
+                開く
+              </button>
+            </div>
+          ))}
+        </div>
+        <p className="template-section-title">保存したテンプレート</p>
         <div className="template-save-row">
           <input
             value={saveName}

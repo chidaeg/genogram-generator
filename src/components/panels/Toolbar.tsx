@@ -21,7 +21,6 @@ import {
   wipeLocalStorage,
 } from '../../features/io/autosave';
 import { wipeTemplates } from '../../features/io/templates';
-import { sampleFamily, notationDemo } from '../../fixtures/sampleFamily';
 import { TemplateDialog } from './TemplateDialog';
 
 export function Toolbar() {
@@ -208,19 +207,6 @@ export function Toolbar() {
         </button>
       </div>
       <div className="toolbar-spacer" />
-      <select
-        value=""
-        onChange={(e) => {
-          if (e.target.value === 'sample') loadDoc(structuredClone(sampleFamily));
-          if (e.target.value === 'notation') loadDoc(structuredClone(notationDemo));
-          e.target.value = '';
-        }}
-        title="サンプルデータを読み込む"
-      >
-        <option value="">サンプル読込…</option>
-        <option value="sample">サンプル家族＋エコマップ</option>
-        <option value="notation">記法デモ</option>
-      </select>
       <label className="checkbox-label" title="ブラウザ内に作業中データを自動保存します">
         <input
           type="checkbox"
