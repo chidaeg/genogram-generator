@@ -1,0 +1,383 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic UI',
+    'Meiryo', sans-serif;
+  font-size: 14px;
+  color: #1e293b;
+  background: #f1f5f9;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------- ツールバー ---------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+.toolbar-group {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding-right: 10px;
+  border-right: 1px solid #e2e8f0;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.font-scale input[type='range'] {
+  width: 90px;
+  padding: 0;
+  border: none;
+}
+
+.font-scale-label {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.font-scale-value {
+  font-size: 12px;
+  color: #475569;
+  width: 38px;
+  text-align: right;
+}
+
+.title-input {
+  width: 160px;
+  font-weight: 600;
+}
+
+button {
+  font: inherit;
+  padding: 5px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+button.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+button.danger {
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+button.danger:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+button.primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mode-switch button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+
+.mode-switch button:first-child {
+  border-radius: 6px 0 0 6px;
+  margin-left: 0;
+}
+
+.mode-switch button:last-of-type {
+  border-radius: 0 6px 6px 0;
+}
+
+/* ---------- 左パレット ---------- */
+.palette {
+  width: 150px;
+  background: #fff;
+  border-right: 1px solid #e2e8f0;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.palette-btn {
+  text-align: left;
+}
+
+.hint {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+.household-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+}
+
+.draft-count {
+  font-size: 12px;
+  color: #92400e;
+}
+
+/* ---------- キャンバス ---------- */
+.canvas-wrap {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+/* ---------- 右プロパティパネル ---------- */
+.property-panel {
+  width: 260px;
+  background: #fff;
+  border-left: 1px solid #e2e8f0;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.property-panel h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.property-panel h4 {
+  margin: 12px 0 6px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.prop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.prop-label {
+  width: 52px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.prop-row input:not([type='checkbox']):not([type='range']),
+.prop-row select {
+  flex: 1;
+  min-width: 0;
+}
+
+.prop-row input[type='range'] {
+  flex: 1;
+}
+
+.prop-note {
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.children-list {
+  margin: 10px 0;
+  padding: 8px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.child-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.child-row .child-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.child-row select {
+  font-size: 12px;
+  padding: 2px 4px;
+}
+
+.child-row button {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+.twin-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.delete-btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.panel-empty ul {
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #64748b;
+}
+
+/* ---------- モーダル（テンプレート管理） ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+  z-index: 100;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  width: 520px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+}
+
+.modal h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.template-save-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.template-save-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.template-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.template-row button {
+  padding: 3px 8px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.template-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.template-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.template-date {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
