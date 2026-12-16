@@ -128,6 +128,56 @@ export function addParent(
   };
 }
 
+/**
+ * 両親をセットで追加。親がいなければ父母＋婚姻 Union を一度に作り、
+ * 片親だけいる場合は不足しているほうを既存 Union に加える。
+ */
+export function addParents(
+  doc: GenogramDocument,
+  childId: string,
+): { doc: GenogramDocument; personId: string | null } {
+  const child = getPerson(doc, childId);
+  if (!child) return { doc, personId: null };
+  const existing = findParentUnion(doc, childId);
+
+  if (existing && existing.partnerIds.length === 2) {
+    return { doc, personId: null }; // 両親とも既にいる
+  }
+
+  if (existing) {
+    const other = getPerson(doc, existing.partnerIds[0]);
+    const sex: Sex = other?.sex === 'male' ? 'female' : 'male';
+    return addParent(doc, childId, sex);
+  }
+
+  const childPos = child.position ?? { x: 0, y: 0 };
+  // 慣例: 父は左、母は右
+  const father: Person = {
+    id: nanoid(8),
+    sex: 'male',
+    position: { x: childPos.x - SIB_GAP * 0.7, y: childPos.y - GEN_GAP },
+  };
+  const mother: Person = {
+    id: nanoid(8),
+    sex: 'female',
+    position: { x: childPos.x + SIB_GAP * 0.7, y: childPos.y - GEN_GAP },
+  };
+  const union: Union = {
+    id: nanoid(8),
+    partnerIds: [father.id, mother.id],
+    status: 'married',
+    children: [{ personId: childId, relation: 'biological' }],
+  };
+  return {
+    doc: touch({
+      ...doc,
+      persons: [...doc.persons, father, mother],
+      unions: [...doc.unions, union],
+    }),
+    personId: father.id,
+  };
+}
+
 export function addSpouse(
   doc: GenogramDocument,
   personId: string,

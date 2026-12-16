@@ -1,11 +1,11 @@
-// HUG 風 QuickAdd: 選択中の人物の周囲に「父/母/配偶者/息子/娘/兄弟/姉妹」ボタンを
+// HUG 風 QuickAdd: 選択中の人物の周囲に「両親/配偶者/息子/娘/兄弟/姉妹」ボタンを
 // 表示し、1クリックで人物＋関係＋初期配置を同時に生成する（入力速度の核心）。
 import { useState } from 'react';
 import type { GenogramDocument, Person, Sex } from '../../domain/types';
 import { HALF } from '../../domain/geometry';
 import {
   addChild,
-  addParent,
+  addParents,
   addSibling,
   addSpouse,
   findParentUnion,
@@ -93,18 +93,11 @@ export function QuickAddOverlay({ person, doc }: QuickAddOverlayProps) {
 
   const buttons: ButtonDef[] = [
     {
-      label: '父',
-      x: -34,
+      label: '両親',
+      x: 0,
       y: -HALF - 32,
       disabled: hasBothParents,
-      onClick: () => commit(addParent(doc, person.id, 'male')),
-    },
-    {
-      label: '母',
-      x: 34,
-      y: -HALF - 32,
-      disabled: hasBothParents,
-      onClick: () => commit(addParent(doc, person.id, 'female')),
+      onClick: () => commit(addParents(doc, person.id)),
     },
     {
       label: '配偶者',

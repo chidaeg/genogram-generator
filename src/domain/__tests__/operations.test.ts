@@ -4,6 +4,7 @@ import {
   addChild,
   addFreePerson,
   addParent,
+  addParents,
   addSibling,
   addSpouse,
   alignSiblings,
@@ -43,6 +44,46 @@ describe('addParent', () => {
     const d = addParent(c.doc, a.personId, 'male');
     expect(d.personId).toBeNull();
     expect(d.doc.persons).toHaveLength(3);
+  });
+});
+
+describe('addParents', () => {
+  it('親がいない子に父母セット＋婚姻Unionが一度に作られる', () => {
+    const a = addFreePerson(base(), { x: 100, y: 200 });
+    const b = addParents(a.doc, a.personId);
+    expect(b.personId).not.toBeNull();
+    expect(b.doc.persons).toHaveLength(3);
+    expect(b.doc.unions).toHaveLength(1);
+    expect(b.doc.unions[0].partnerIds).toHaveLength(2);
+    expect(b.doc.unions[0].status).toBe('married');
+    expect(b.doc.unions[0].children[0].personId).toBe(a.personId);
+    const [father, mother] = b.doc.unions[0].partnerIds.map(
+      (id) => b.doc.persons.find((p) => p.id === id)!,
+    );
+    // 父は左・母は右、1世代上に配置される
+    expect(father.sex).toBe('male');
+    expect(mother.sex).toBe('female');
+    expect(father.position!.x).toBeLessThan(mother.position!.x);
+    expect(father.position!.y).toBeLessThan(200);
+    expect(checkReferences(b.doc)).toEqual([]);
+  });
+
+  it('片親（母）がいる場合は父だけを既存Unionに加える', () => {
+    const a = addFreePerson(base(), { x: 100, y: 200 });
+    const withMother = addParent(a.doc, a.personId, 'female');
+    const b = addParents(withMother.doc, a.personId);
+    expect(b.doc.unions).toHaveLength(1);
+    expect(b.doc.unions[0].partnerIds).toHaveLength(2);
+    const added = b.doc.persons.find((p) => p.id === b.personId)!;
+    expect(added.sex).toBe('male');
+  });
+
+  it('両親が揃っている場合は何もしない', () => {
+    const a = addFreePerson(base(), { x: 100, y: 200 });
+    const b = addParents(a.doc, a.personId);
+    const c = addParents(b.doc, a.personId);
+    expect(c.personId).toBeNull();
+    expect(c.doc.persons).toHaveLength(3);
   });
 });
 
